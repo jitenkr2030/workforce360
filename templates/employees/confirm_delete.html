@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ employee.full_name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body text-center py-5">
+    <i class="bi bi-exclamation-triangle display-3 text-warning"></i>
+    <h2 class="h4 mt-3">Remove {{ employee.full_name }}?</h2>
+    <p class="text-muted">This will soft-delete the employee record. The data is retained for audit and compliance.</p>
+    <form method="post" class="d-inline">
+      {% csrf_token %}
+      <a href="{% url 'employees:detail' employee.id %}" class="btn btn-outline-secondary">Cancel</a>
+      <button class="btn btn-danger"><i class="bi bi-trash"></i> Confirm Removal</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

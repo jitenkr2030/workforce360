@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Hello, {{ user.first_name|default:user.username }} 👋</h1>
+    <p class="text-muted mb-0 small">{{ employee.designation.name|default:"Employee" }} · {{ employee.department.name|default:"" }}</p>
+  </div>
+  <div class="btn-group">
+    {% if my_attendance_today %}
+      {% if not my_attendance_today.check_out %}
+      <button class="btn btn-outline-warning btn-sm" hx-post="{% url 'attendance:punch' %}" hx-swap="none"><i class="bi bi-box-arrow-right"></i> Check Out</button>
+      {% else %}
+      <span class="badge text-bg-success py-2"><i class="bi bi-check-circle"></i> Checked out for today</span>
+      {% endif %}
+    {% else %}
+    <button class="btn btn-success btn-sm" hx-post="{% url 'attendance:punch' %}" hx-swap="none"><i class="bi bi-fingerprint"></i> Check In Now</button>
+    {% endif %}
+    <a href="{% url 'leaves:create' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-sun"></i> Apply Leave</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-success-subtle text-success mb-2"><i class="bi bi-calendar-check"></i></div>
+      <div class="stat-label">Days Present (This Month)</div>
+      <div class="stat-value">{{ present_count|default:0 }}</div>
+      <div class="stat-sub">{{ late_count|default:0 }} late arrivals</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-info-subtle text-info mb-2"><i class="bi bi-list-task"></i></div>
+      <div class="stat-label">Open Tasks</div>
+      <div class="stat-value">{{ my_pending_tasks|default:0 }}</div>
+      <div class="stat-sub">assigned to me</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-warning-subtle text-warning mb-2"><i class="bi bi-sun"></i></div>
+      <div class="stat-label">Pending Leaves</div>
+      <div class="stat-value">{{ my_leaves_pending|default:0 }}</div>
+      <div class="stat-sub">awaiting approval</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-primary-subtle text-primary mb-2"><i class="bi bi-cash-coin"></i></div>
+      <div class="stat-label">Last Payslip</div>
+      <div class="stat-value small">
+        {% if my_recent_payslips %}
+          {{ my_recent_payslips.0.pay_period_end|date:"M Y" }}
+        {% else %}
+          —
+        {% endif %}
+      </div>
+      <div class="stat-sub">
+        {% if my_recent_payslips %}Net: ₹{{ my_recent_payslips.0.net_pay }}{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-list-task"></i> My Tasks</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Task</th><th>Project</th><th>Priority</th><th>Due</th></tr></thead>
+          <tbody>
+            {% for t in my_tasks %}
+            <tr>
+              <td><a href="{% url 'tasks:detail' t.id %}" class="text-decoration-none fw-semibold">{{ t.title|truncatechars:40 }}</a></td>
+              <td>{{ t.project.name|default:"—" }}</td>
+              <td><span class="badge text-bg-{% if t.priority == 'urgent' %}danger{% elif t.priority == 'high' %}warning{% else %}secondary{% endif %}">{{ t.get_priority_display }}</span></td>
+              <td class="small text-muted">{{ t.due_date|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-4">No open tasks. Enjoy the breather!</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="bi bi-cash-coin"></i> Recent Payslips</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Period</th><th>Net Pay</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for p in my_recent_payslips %}
+            <tr>
+              <td>{{ p.pay_period_end|date:"M Y" }}</td>
+              <td class="fw-semibold">₹{{ p.net_pay }}</td>
+              <td><span class="status-pill {{ p.status }}">{{ p.get_status_display }}</span></td>
+              <td><a href="{% url 'payroll:payslip_detail' p.id %}" class="btn btn-sm btn-outline-secondary">View</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-3">No payslips yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-sun"></i> My Leave Balances</div>
+      <div class="list-group list-group-flush">
+        {% for b in my_leave_balances %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-semibold small">{{ b.leave_type.name }}</div>
+            <div class="text-muted small">{{ b.year }}</div>
+          </div>
+          <div class="text-end">
+            <div class="fw-bold text-success">{{ b.available|floatformat:0 }}</div>
+            <div class="small text-muted">of {{ b.opening|floatformat:0|add:b.accrued|floatformat:0 }}</div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-center text-muted small">No leave balances configured.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="bi bi-lightning"></i> Quick Actions</div>
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-6"><a class="quick-action" href="{% url 'leaves:create' %}"><i class="bi bi-sun"></i><span class="label">Apply Leave</span></a></div>
+          <div class="col-6"><a class="quick-action" href="{% url 'portal:index' %}"><i class="bi bi-house-door"></i><span class="label">My Portal</span></a></div>
+          <div class="col-6"><a class="quick-action" href="{% url 'expenses:create' %}"><i class="bi bi-receipt"></i><span class="label">File Expense</span></a></div>
+          <div class="col-6"><a class="quick-action" href="{% url 'attendance:punch' %}"><i class="bi bi-fingerprint"></i><span class="label">Attendance</span></a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

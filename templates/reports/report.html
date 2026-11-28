@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load wf360_tags %}
+{% block title %}{{ report_name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold mb-0">{{ report_name }}</h1>
+  <div class="btn-group">
+    <a href="{% url 'reports:index' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> All Reports</a>
+    <a href="?format=csv" class="btn btn-outline-success btn-sm"><i class="bi bi-download"></i> Export CSV</a>
+  </div>
+</div>
+
+{% if data.extras %}
+<div class="row g-3 mb-4">
+  {% for key, val in data.extras.items %}
+    {% if key != "by_branch" and key != "by_type" and key != "by_status" and key != "jobs_by_status" and key != "by_app_status" %}
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-label">{{ key|title|cut:"_" }}</div>
+        <div class="stat-value">{{ val|floatformat:2|default:val }}</div>
+      </div>
+    </div>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between">
+    <span><i class="bi bi-table"></i> Detailed Breakdown</span>
+    <span class="text-muted small">{{ data.rows|length }} record{{ data.rows|length|pluralize }}</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr>
+        {% for attr, label in data.columns %}<th>{{ label }}</th>{% endfor %}
+      </tr></thead>
+      <tbody>
+        {% for row in data.rows %}
+        <tr>
+          {% for attr, label in data.columns %}<td>{{ row|get_item:attr|default:"—" }}</td>{% endfor %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="{{ data.columns|length }}" class="text-center text-muted py-4">No data.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

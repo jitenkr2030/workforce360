@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Recruitment{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Recruitment</h1>
+    <p class="text-muted mb-0 small">{{ open_jobs|default:0 }} open positions · {{ total_candidates|default:0 }} candidates</p>
+  </div>
+  <a href="{% url 'recruitment:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-briefcase"></i> Post Job</a>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><i class="bi bi-briefcase"></i> Jobs</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Title</th><th>Department</th><th>Openings</th><th>Experience</th><th>Salary</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for j in jobs %}
+        <tr>
+          <td><div class="fw-semibold">{{ j.title }}</div><div class="small text-muted">posted {{ j.posted_at|date:"d M Y" }}</div></td>
+          <td>{{ j.department.name|default:"—" }}</td>
+          <td>{{ j.openings }}</td>
+          <td class="small">{{ j.experience_years_min }}-{{ j.experience_years_max }} yrs</td>
+          <td class="small">₹{{ j.salary_min|floatformat:0 }}-₹{{ j.salary_max|floatformat:0 }}</td>
+          <td><span class="status-pill {{ j.status }}">{{ j.get_status_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No jobs posted. <a href="{% url 'recruitment:create' %}">Post one →</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><i class="bi bi-inbox"></i> Recent Applications</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Candidate</th><th>Job</th><th>Experience</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for a in applications %}
+        <tr>
+          <td><div class="fw-semibold">{{ a.candidate.first_name }} {{ a.candidate.last_name }}</div><div class="small text-muted">{{ a.candidate.email }}</div></td>
+          <td>{{ a.job.title }}</td>
+          <td class="small">{{ a.candidate.experience_years }} yrs</td>
+          <td><span class="status-pill {{ a.status }}">{{ a.get_status_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-4">No applications received.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ workflow.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">{{ workflow.name }}</h1>
+    <p class="text-muted mb-0 small">{{ workflow.get_entity_type_display }} · {% if workflow.is_default %}Default{% endif %} · {% if workflow.is_active %}Active{% else %}Inactive{% endif %}</p>
+  </div>
+  <a href="{% url 'workflows:index' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between">
+    <span><i class="bi bi-list-ol"></i> Approval Steps</span>
+    <a href="{% url 'workflows:step_add' workflow.id %}" class="btn btn-sm btn-primary"><i class="bi bi-plus"></i> Add Step</a>
+  </div>
+  <ol class="list-group list-group-flush">
+    {% for step in workflow.steps.all %}
+    <li class="list-group-item d-flex justify-content-between align-items-start">
+      <div class="ms-2 me-auto">
+        <div class="fw-bold">Step {{ step.order }}: {{ step.name }}</div>
+        <div class="text-muted small">
+          Approver: {{ step.get_approver_selector_display }}
+          {% if step.approver_role %} · role "{{ step.approver_role.name }}"{% endif %}
+          {% if step.escalate_after_hours %} · escalates after {{ step.escalate_after_hours }}h{% endif %}
+          {% if step.is_final %} · <span class="badge text-bg-info">final</span>{% endif %}
+          {% if not step.can_reject %} · <span class="badge text-bg-secondary">approve-only</span>{% endif %}
+        </div>
+      </div>
+    </li>
+    {% empty %}
+    <li class="list-group-item text-muted small">No steps yet. <a href="{% url 'workflows:step_add' workflow.id %}">Add the first step →</a></li>
+    {% endfor %}
+  </ol>
+</div>
+
+<div class="card">
+  <div class="card-header"><i class="bi bi-info-circle"></i> Description</div>
+  <div class="card-body">
+    <p class="text-muted small mb-0">{{ workflow.description|default:"No description provided." }}</p>
+  </div>
+</div>
+{% endblock %}

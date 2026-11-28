@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ announcement.title }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold mb-0">{{ announcement.title }}</h1>
+  <a href="{% url 'communication:index' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+<div class="card">
+  <div class="card-body">
+    <p class="text-muted small mb-3">
+      Posted by {{ announcement.posted_by|default:"System" }} on {{ announcement.created_at|date:"d M Y H:i" }}
+      · Scope: {{ announcement.get_scope_display }}
+      {% if announcement.is_pinned %} · <span class="badge text-bg-warning">Pinned</span>{% endif %}
+      {% if announcement.is_emergency %} · <span class="badge text-bg-danger">Urgent</span>{% endif %}
+    </p>
+    <hr>
+    <p>{{ announcement.body|linebreaksbr }}</p>
+  </div>
+</div>
+{% endblock %}

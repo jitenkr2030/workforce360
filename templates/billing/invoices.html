@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Invoices{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold mb-0">Invoices</h1>
+  <a href="{% url 'billing:plans' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-credit-card"></i> Plans</a>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead><tr><th>Invoice</th><th>Issued</th><th>Due</th><th>Amount</th><th>Tax</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for i in invoices %}
+        <tr>
+          <td><code>{{ i.invoice_no }}</code></td>
+          <td class="small">{{ i.issued_at|date:"d M Y" }}</td>
+          <td class="small">{{ i.due_at|date:"d M Y" }}</td>
+          <td>₹{{ i.amount|floatformat:2 }}</td>
+          <td>₹{{ i.tax|floatformat:2 }}</td>
+          <td><strong>₹{{ i.total|floatformat:2 }}</strong></td>
+          <td><span class="status-pill {{ i.status }}">{{ i.get_status_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No invoices yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}AI · Anomaly Detection{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold mb-0">Anomaly Detection</h1>
+  <a href="{% url 'ai:index' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-exclamation-triangle"></i> Attendance Anomalies ({{ attendance_anomalies|length }})</div>
+      <div class="list-group list-group-flush small">
+        {% for a in attendance_anomalies %}
+        <div class="list-group-item">
+          <div class="fw-semibold">{{ a.employee }} <code>{{ a.code }}</code></div>
+          <div class="text-muted">{{ a.type }} ({{ a.count }} occurrences)</div>
+          <div class="text-muted small">→ {{ a.recommendation }}</div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted">No anomalies detected in last 30 days.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-graph-down"></i> Turnover Risk Indicators ({{ turnover_risks|length }})</div>
+      <div class="list-group list-group-flush small">
+        {% for r in turnover_risks %}
+        <div class="list-group-item">
+          <div class="fw-semibold">{{ r.employee }} <code>{{ r.code }}</code></div>
+          <div class="text-muted">Risk score: {{ r.score }}/100</div>
+          <div class="text-muted small">Signals: {{ r.signals }}</div>
+          <div class="text-muted small">→ {{ r.recommendation }}</div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted">No turnover risks detected.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-cash-coin"></i> Payroll Anomalies ({{ payroll_anomalies|length }})</div>
+      <div class="list-group list-group-flush small">
+        {% for p in payroll_anomalies %}
+        <div class="list-group-item">
+          <div class="fw-semibold">{{ p.type }}</div>
+          <div class="text-muted">{{ p.employee }} · <code>{{ p.payslip }}</code></div>
+          <div class="text-muted small">
+            {% if p.amount %}₹{{ p.amount|floatformat:2 }} vs avg ₹{{ p.avg|floatformat:2 }}{% endif %}
+            {% if p.overtime %}OT ₹{{ p.overtime|floatformat:2 }} vs basic ₹{{ p.basic|floatformat:2 }}{% endif %}
+          </div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted">No payroll anomalies detected.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

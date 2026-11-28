@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Inbox{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold mb-0">Messages</h1>
+  <a href="{% url 'communication:compose' %}" class="btn btn-primary btn-sm"><i class="bi bi-pencil-square"></i> Compose</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-inbox"></i> Received</div>
+      <div class="list-group list-group-flush">
+        {% for m in received %}
+        <div class="list-group-item">
+          <div class="fw-semibold small">From {{ m.sender.display_name }}</div>
+          <div class="text-muted small">{{ m.body|truncatewords:30 }}</div>
+          <div class="text-muted small">{{ m.created_at|timesince }} ago</div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted small">No messages.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-send"></i> Sent</div>
+      <div class="list-group list-group-flush">
+        {% for m in sent %}
+        <div class="list-group-item">
+          <div class="fw-semibold small">To {{ m.recipient.display_name }}</div>
+          <div class="text-muted small">{{ m.body|truncatewords:30 }}</div>
+          <div class="text-muted small">{{ m.created_at|timesince }} ago</div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted small">No messages sent.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

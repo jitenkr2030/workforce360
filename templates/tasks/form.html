@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}New Task{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold mb-0">New Task</h1>
+  <a href="{% url 'tasks:index' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+<div class="card">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.title|as_crispy_field }}
+      {{ form.description|as_crispy_field }}
+      <div class="row g-3">
+        <div class="col-md-6">{{ form.project|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.assigned_to|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.priority|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.status|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.due_date|as_crispy_field }}</div>
+        <div class="col-md-12">{{ form.estimated_hours|as_crispy_field }}</div>
+      </div>
+      <button class="btn btn-primary mt-3"><i class="bi bi-check-circle"></i> Create Task</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

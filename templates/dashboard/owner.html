@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ tenant_name|default:"Organization" }} · Owner Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">{{ tenant_name|default:"Organization" }} Dashboard</h1>
+    <p class="text-muted mb-0 small">{{ tenant_industry|default:"" }} · Owner view</p>
+  </div>
+  <div class="btn-group">
+    <a href="{% url 'employees:index' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-person-plus"></i> Add Employee</a>
+    <a href="{% url 'payroll:index' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-cash-coin"></i> Run Payroll</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between">
+        <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people"></i></div>
+        <span class="badge text-bg-light">{{ branches_count|default:0 }} branches</span>
+      </div>
+      <div class="stat-label">Total Employees</div>
+      <div class="stat-value">{{ total_employees|default:0|intcomma }}</div>
+      <div class="stat-sub">{{ departments_count|default:0 }} departments</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between">
+        <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-check-circle"></i></div>
+      </div>
+      <div class="stat-label">Present Today</div>
+      <div class="stat-value">{{ present_today|default:0 }}</div>
+      <div class="stat-sub">{{ absent_today|default:0 }} absent · {{ on_leave_today|default:0 }} on leave</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between">
+        <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-cash-coin"></i></div>
+      </div>
+      <div class="stat-label">Monthly Salary Outflow</div>
+      <div class="stat-value">{{ monthly_salary_display }}</div>
+      <div class="stat-sub">{% if last_payroll %}{{ last_payroll.name }}{% else %}No payroll yet{% endif %}</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between">
+        <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-hourglass-split"></i></div>
+      </div>
+      <div class="stat-label">Pending Approvals</div>
+      <div class="stat-value">{{ pending_approvals|default:0 }}</div>
+      <div class="stat-sub">leaves awaiting decision</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-bar-chart-line"></i> Employees by Department</div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="deptChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-pie-chart"></i> By Branch</div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="branchChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between">
+        <span><i class="bi bi-people"></i> Recent Hires</span>
+        <a href="{% url 'employees:index' %}" class="small">All employees →</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr><th>Employee</th><th>Department</th><th>Joined</th></tr>
+          </thead>
+          <tbody>
+            {% for e in recent_employees %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="avatar-sm">{{ e.first_name|slice:":1"|upper }}</span>
+                  <div>
+                    <div class="fw-semibold">{{ e.full_name }}</div>
+                    <div class="small text-muted">{{ e.employee_code }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>{{ e.department.name|default:"—" }}</td>
+              <td class="small text-muted">{{ e.joining_date|naturalday }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center text-muted py-4">No employees yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-lightning"></i> Quick Actions</div>
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-4"><a class="quick-action" href="{% url 'employees:create' %}"><i class="bi bi-person-plus"></i><span class="label">Add Employee</span></a></div>
+          <div class="col-4"><a class="quick-action" href="{% url 'leaves:create' %}"><i class="bi bi-sun"></i><span class="label">Apply Leave</span></a></div>
+          <div class="col-4"><a class="quick-action" href="{% url 'attendance:punch' %}"><i class="bi bi-fingerprint"></i><span class="label">Punch</span></a></div>
+          <div class="col-4"><a class="quick-action" href="{% url 'payroll:run' %}"><i class="bi bi-cash-stack"></i><span class="label">Run Payroll</span></a></div>
+          <div class="col-4"><a class="quick-action" href="{% url 'tasks:create' %}"><i class="bi bi-list-task"></i><span class="label">New Task</span></a></div>
+          <div class="col-4"><a class="quick-action" href="{% url 'organization:index' %}"><i class="bi bi-building"></i><span class="label">Structure</span></a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const deptData = {{ by_department|safe|default:'[]' }};
+const branchData = {{ by_branch|safe|default:'[]' }};
+if (deptData.length) {
+  new Chart(document.getElementById('deptChart'), {
+    type: 'bar',
+    data: { labels: deptData.map(d => d.name), datasets: [{ label: 'Employees', data: deptData.map(d => d.count), backgroundColor: '#2563eb' }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+  });
+}
+if (branchData.length) {
+  new Chart(document.getElementById('branchChart'), {
+    type: 'doughnut',
+    data: { labels: branchData.map(d => d.name), datasets: [{ data: branchData.map(d => d.count), backgroundColor: ['#2563eb','#16a34a','#facc15','#dc2626','#a855f7','#0891b2','#ea580c'] }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12 } } } }
+  });
+}
+</script>
+{% endblock %}

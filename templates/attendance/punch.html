@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Punch · Attendance{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card text-center">
+      <div class="card-body py-5">
+        <span class="avatar-lg mx-auto mb-3">{{ employee.first_name|slice:":1"|upper }}</span>
+        <h1 class="h4 mb-1">{{ employee.full_name }}</h1>
+        <p class="text-muted small mb-4"><code>{{ employee.employee_code }}</code> · {{ employee.department.name|default:"" }}</p>
+
+        <div id="punch-feedback"></div>
+
+        <p class="text-muted mb-1">Current time</p>
+        <h2 class="display-6 fw-bold mb-4" id="liveClock">{{ now|default:"" }}</h2>
+
+        {% if attendance.check_in and not attendance.check_out %}
+        <p class="text-success"><i class="bi bi-check-circle"></i> You checked in at <strong>{{ attendance.check_in|time:"H:i:s" }}</strong></p>
+        <form method="post" hx-post="{% url 'attendance:punch' %}" hx-target="#punch-feedback" hx-swap="innerHTML">
+          {% csrf_token %}
+          <button class="btn btn-warning btn-lg"><i class="bi bi-box-arrow-right"></i> Check Out</button>
+        </form>
+        {% elif attendance.check_out %}
+        <p class="text-muted">You worked <strong>{{ attendance.worked_hours }}h</strong> today.</p>
+        <p class="text-success"><i class="bi bi-flag"></i> Day complete</p>
+        {% else %}
+        <form method="post" hx-post="{% url 'attendance:punch' %}" hx-target="#punch-feedback" hx-swap="innerHTML">
+          {% csrf_token %}
+          <button class="btn btn-success btn-lg"><i class="bi bi-fingerprint"></i> Check In Now</button>
+        </form>
+        {% endif %}
+
+        {% if last_punch %}
+        <p class="small text-muted mt-4">Last activity: {{ last_punch.punch_type|title }} at {{ last_punch.punch_time|time:"H:i:s" }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function updateClock() {
+  const el = document.getElementById('liveClock');
+  if (!el) return;
+  const now = new Date();
+  el.textContent = now.toLocaleTimeString();
+}
+setInterval(updateClock, 1000);
+updateClock();
+</script>
+{% endblock %}

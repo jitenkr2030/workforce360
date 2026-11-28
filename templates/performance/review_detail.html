@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Performance Review · {{ review.employee.full_name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">{{ review.employee.full_name }}</h1>
+    <p class="text-muted mb-0 small">{{ review.cycle.name|default:"" }} · Reviewer: {{ review.reviewer.full_name|default:"—" }}</p>
+  </div>
+  <a href="{% url 'performance:index' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-person"></i> Self Assessment</div>
+      <div class="card-body">
+        <p class="text-muted mb-0">{{ review.self_assessment|linebreaksbr|default:"No self-assessment submitted." }}</p>
+      </div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-clipboard"></i> Manager Assessment</div>
+      <div class="card-body">
+        <p class="text-muted mb-0">{{ review.manager_assessment|linebreaksbr|default:"No manager assessment yet." }}</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="bi bi-lightbulb"></i> Improvement Plan</div>
+      <div class="card-body">
+        <p class="text-muted mb-0">{{ review.improvement_plan|linebreaksbr|default:"No improvement plan defined." }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-info-circle"></i> Summary</div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-sm-5">Status</dt><dd class="col-sm-7"><span class="status-pill {{ review.status }}">{{ review.get_status_display }}</span></dd>
+          <dt class="col-sm-5">Rating</dt><dd class="col-sm-7">{{ review.rating|default:"—" }}/5</dd>
+          <dt class="col-sm-5">Promotion</dt><dd class="col-sm-7">{% if review.promotion_recommendation %}<span class="badge text-bg-success">Recommended</span>{% else %}Not recommended{% endif %}</dd>
+          <dt class="col-sm-5">Submitted</dt><dd class="col-sm-7">{{ review.submitted_at|date:"d M Y"|default:"—" }}</dd>
+          <dt class="col-sm-5">Reviewed</dt><dd class="col-sm-7">{{ review.reviewed_at|date:"d M Y"|default:"—" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

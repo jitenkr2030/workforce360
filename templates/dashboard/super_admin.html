@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Super Admin · Platform Overview{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Platform Overview</h1>
+    <p class="text-muted mb-0 small">All WorkForce 360 tenants · subscriptions · revenue</p>
+  </div>
+  <div class="btn-group">
+    <a href="{% url 'billing:plans' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-credit-card"></i> Plans</a>
+    <a href="/admin/" class="btn btn-outline-secondary btn-sm"><i class="bi bi-gear"></i> Django Admin</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between">
+        <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-building"></i></div>
+        <span class="badge text-bg-success">+{{ active_tenants|default:0 }} active</span>
+      </div>
+      <div class="stat-label">Total Organizations</div>
+      <div class="stat-value">{{ total_tenants|default:0|intcomma }}</div>
+      <div class="stat-sub">{{ suspended_tenants|default:0 }} suspended</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between">
+        <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-cash-stack"></i></div>
+      </div>
+      <div class="stat-label">Monthly Recurring Revenue</div>
+      <div class="stat-value">{{ monthly_revenue_display }}</div>
+      <div class="stat-sub">{{ renewing_this_month|default:0 }} renewing this month</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between">
+        <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-people"></i></div>
+      </div>
+      <div class="stat-label">Total Employees (All Tenants)</div>
+      <div class="stat-value">{{ total_employees|default:0|intcomma }}</div>
+      <div class="stat-sub">across all organizations</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between">
+        <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-file-invoice"></i></div>
+      </div>
+      <div class="stat-label">Outstanding Invoices</div>
+      <div class="stat-value">{{ invoices_due|default:0 }}</div>
+      <div class="stat-sub">issued, awaiting payment</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between">
+        <span><i class="bi bi-building"></i> Recent Tenants</span>
+        <a href="/admin/tenants/organization/" class="small">View all →</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead>
+            <tr><th>Organization</th><th>Industry</th><th>Plan</th><th>Created</th></tr>
+          </thead>
+          <tbody>
+            {% for t in tenants %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ t.name }}</div>
+                <div class="small text-muted">{{ t.contact_email }}</div>
+              </td>
+              <td><span class="badge text-bg-light">{{ t.get_industry_display }}</span></td>
+              <td><span class="badge text-bg-info">{{ t.plan_code|default:"—" }}</span></td>
+              <td class="small text-muted">{{ t.created_at|naturaltime }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted text-center py-4">No tenants yet. Run the seed script.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-pie-chart"></i> Tenants by Industry</div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="industryChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const industryData = {{ by_industry|safe|default:'[]' }};
+const labels = industryData.map(d => d.industry || "—");
+const counts = industryData.map(d => d.n);
+new Chart(document.getElementById('industryChart'), {
+  type: 'doughnut',
+  data: {
+    labels,
+    datasets: [{ data: counts, backgroundColor: ['#2563eb','#16a34a','#facc15','#dc2626','#a855f7','#0891b2','#ea580c','#475569','#6366f1','#10b981','#ec4899','#f97316','#84cc16','#06b6d4','#eab308'] }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12 } } } }
+});
+</script>
+{% endblock %}

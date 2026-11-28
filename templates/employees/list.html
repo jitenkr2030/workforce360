@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Employees{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Employees</h1>
+    <p class="text-muted mb-0 small">{{ page_obj.paginator.count|default:0 }} active · {{ tenant_name|default:"" }}</p>
+  </div>
+  <a href="{% url 'employees:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-person-plus"></i> Add Employee</a>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small">Search</label>
+        <input type="text" name="q" value="{{ request.GET.q|default:'' }}" class="form-control" placeholder="Name or code">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small">Department</label>
+        <select name="department" class="form-select">
+          <option value="">All departments</option>
+          {% for d in departments %}<option value="{{ d.id }}" {% if request.GET.department == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button class="btn btn-outline-primary w-100"><i class="bi bi-funnel"></i> Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Code</th>
+          <th>Department</th>
+          <th>Designation</th>
+          <th>Branch</th>
+          <th>Status</th>
+          <th>Joined</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in employees %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="avatar-sm">{{ e.first_name|slice:":1"|upper }}</span>
+              <div>
+                <div class="fw-semibold"><a href="{% url 'employees:detail' e.id %}" class="text-decoration-none">{{ e.full_name }}</a></div>
+                <div class="small text-muted">{{ e.work_email|default:e.personal_email }}</div>
+              </div>
+            </div>
+          </td>
+          <td><code>{{ e.employee_code }}</code></td>
+          <td>{{ e.department.name|default:"—" }}</td>
+          <td>{{ e.designation.name|default:"—" }}</td>
+          <td>{{ e.branch.name|default:"—" }}</td>
+          <td><span class="status-pill active">{{ e.status }}</span></td>
+          <td class="small text-muted">{{ e.joining_date|date:"d M Y" }}</td>
+          <td>
+            <a href="{% url 'employees:detail' e.id %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+            <a href="{% url 'employees:edit' e.id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-5">No employees found. <a href="{% url 'employees:create' %}">Add the first one →</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if is_paginated %}
+  <div class="card-footer bg-white">
+    {% include "employees/_pagination.html" %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

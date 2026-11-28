@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Organization{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Organization</h1>
+    <p class="text-muted mb-0 small">{{ tenant_name|default:"" }} · structure & policies</p>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-building"></i> Companies</div>
+      <div class="list-group list-group-flush">
+        {% for c in companies %}
+        <div class="list-group-item small">
+          <div class="fw-semibold">{{ c.name }}</div>
+          <div class="text-muted">PAN {{ c.pan|default:"—" }} · GST {{ c.gst|default:"—" }}</div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted small">No companies.</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="bi bi-diagram-3"></i> Branches</div>
+      <div class="list-group list-group-flush">
+        {% for b in branches %}
+        <div class="list-group-item small">
+          <div class="fw-semibold">{{ b.name }}</div>
+          <div class="text-muted">{{ b.city|default:"" }} · {{ b.company.name|default:"" }}</div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted small">No branches.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-people"></i> Departments</div>
+      <div class="list-group list-group-flush">
+        {% for d in departments %}
+        <div class="list-group-item small">
+          <div class="fw-semibold">{{ d.name }}</div>
+          <div class="text-muted">Head: {{ d.head.full_name|default:"—" }} · {{ d.branch.name|default:"Tenant-wide" }}</div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted small">No departments.</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-award"></i> Designations</div>
+      <div class="list-group list-group-flush">
+        {% for d in designations %}
+        <div class="list-group-item small">
+          <div class="fw-semibold">{{ d.name }}</div>
+          <div class="text-muted">Grade {{ d.grade|default:"—" }}</div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted small">No designations.</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="bi bi-calendar-heart"></i> Holidays</div>
+      <div class="list-group list-group-flush">
+        {% for h in holidays %}
+        <div class="list-group-item small">
+          <div class="fw-semibold">{{ h.name }}</div>
+          <div class="text-muted">{{ h.date|date:"d M Y" }}{% if h.is_optional %} · optional{% endif %}</div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted small">No holidays configured.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="text-center mt-4">
+  <a href="/admin/organization/" class="btn btn-outline-secondary btn-sm"><i class="bi bi-gear"></i> Manage via Django Admin</a>
+</div>
+{% endblock %}

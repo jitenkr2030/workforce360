@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Subscription Plans{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Subscription Plans</h1>
+    <p class="text-muted mb-0 small">Per-employee pricing · No setup fees · Cancel anytime</p>
+  </div>
+  {% if current_subscription %}
+  <a href="{% url 'billing:invoices' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-file-invoice"></i> Invoices</a>
+  {% endif %}
+</div>
+
+{% if current_subscription %}
+<div class="alert alert-success">
+  <strong>Current plan:</strong> {{ current_subscription.get_plan_code_display }}
+  · {{ current_subscription.employee_limit }} employees
+  · renews {{ current_subscription.renews_at }}
+  · <span class="status-pill {% if current_subscription.is_active %}active{% else %}inactive{% endif %}">{{ current_subscription.is_active|yesno:"Active,Inactive" }}</span>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  {% for p in plans %}
+  <div class="col-md-6 col-lg-3">
+    <div class="card h-100 {% if p.code == 'growth' %}border-primary{% endif %}">
+      <div class="card-body">
+        <h2 class="h5 fw-bold">{{ p.name }}</h2>
+        <p class="display-6 fw-bold mb-1">₹{{ p.price }}<span class="fs-6 text-muted fw-normal">/mo</span></p>
+        <p class="text-muted small mb-3">{{ p.employee_limit }} employees · {{ p.branch_limit }} branch{{ p.branch_limit|pluralize }}</p>
+        <ul class="list-unstyled small mb-3">
+          <li><i class="bi bi-check text-success"></i> All HR modules</li>
+          <li><i class="bi bi-check text-success"></i> Attendance + leave</li>
+          <li><i class="bi bi-check text-success"></i> Payroll (India)</li>
+          {% if p.code == 'business' or p.code == 'enterprise' %}
+          <li><i class="bi bi-check text-success"></i> Recruitment</li>
+          <li><i class="bi bi-check text-success"></i> Performance reviews</li>
+          {% endif %}
+          {% if p.code == 'enterprise' %}
+          <li><i class="bi bi-check text-success"></i> AI HR Assistant</li>
+          <li><i class="bi bi-check text-success"></i> White-label branding</li>
+          <li><i class="bi bi-check text-success"></i> Dedicated support</li>
+          {% endif %}
+        </ul>
+        <form method="post" action="{% url 'billing:subscribe' p.code %}">
+          {% csrf_token %}
+          <button class="btn {% if p.code == 'growth' %}btn-primary{% else %}btn-outline-primary{% endif %} w-100">
+            {% if current_subscription and current_subscription.plan_code == p.code %}
+            <i class="bi bi-check-circle"></i> Current Plan
+            {% else %}
+            Subscribe to {{ p.name }}
+            {% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="alert alert-info small">
+  <i class="bi bi-info-circle"></i> Additional modules (recruitment, AI assistant, biometric integration, white-label) are billed separately.
+  Annual billing offers 2 months free. All prices are exclusive of applicable taxes (GST 18%).
+</div>
+{% endblock %}

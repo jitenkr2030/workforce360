@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Payslip {{ payslip.payslip_no }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Payslip · {{ payslip.pay_period_end|date:"F Y" }}</h1>
+    <p class="text-muted mb-0 small"><code>{{ payslip.payslip_no }}</code> · {{ tenant_name|default:"" }}</p>
+  </div>
+  <button onclick="window.print()" class="btn btn-outline-primary btn-sm"><i class="bi bi-printer"></i> Print</button>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between mb-4">
+      <div>
+        <h2 class="h5 mb-1">{{ tenant_name|default:"Organization" }}</h2>
+        <p class="text-muted small mb-0">Pay period: {{ payslip.pay_period_start|date:"d M Y" }} → {{ payslip.pay_period_end|date:"d M Y" }}</p>
+      </div>
+      <div class="text-end">
+        <div class="fw-bold">{{ payslip.employee.full_name }}</div>
+        <div class="small text-muted">{{ payslip.employee.employee_code }} · {{ payslip.employee.designation.name|default:"" }}</div>
+        <div class="small text-muted">{{ payslip.employee.department.name|default:"" }} · {{ payslip.employee.branch.name|default:"" }}</div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="card border">
+          <div class="card-header bg-light"><strong>Earnings</strong></div>
+          <table class="table table-sm mb-0">
+            <tbody>
+              {% for e in earnings %}
+              <tr><td>{{ e.label }}</td><td class="text-end">₹{{ e.amount|floatformat:2 }}</td></tr>
+              {% endfor %}
+              <tr class="table-light fw-bold"><td>Gross Earnings</td><td class="text-end">₹{{ payslip.gross_earnings|floatformat:2 }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card border">
+          <div class="card-header bg-light"><strong>Deductions</strong></div>
+          <table class="table table-sm mb-0">
+            <tbody>
+              {% for d in deductions %}
+              <tr><td>{{ d.label }}</td><td class="text-end">₹{{ d.amount|floatformat:2 }}</td></tr>
+              {% endfor %}
+              {% if payslip.reimbursements %}
+              <tr><td>Reimbursements</td><td class="text-end text-success">+₹{{ payslip.reimbursements|floatformat:2 }}</td></tr>
+              {% endif %}
+              <tr class="table-light fw-bold"><td>Total Deductions</td><td class="text-end">₹{{ payslip.total_deductions|floatformat:2 }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="alert alert-success d-flex justify-content-between align-items-center">
+          <div><strong>Net Pay</strong> (Gross − Deductions + Reimbursements)</div>
+          <div class="h3 mb-0 fw-bold">₹{{ payslip.net_pay|floatformat:2 }}</div>
+        </div>
+      </div>
+    </div>
+
+    <hr>
+    <p class="text-muted small">
+      <strong>Bank:</strong> {{ payslip.employee.bank_name|default:"—" }} ·
+      <strong>Account:</strong> {{ payslip.employee.bank_account_number|default:"—" }} ·
+      <strong>PAN:</strong> {{ payslip.employee.pan|default:"—" }} ·
+      <strong>PF:</strong> {{ payslip.employee.pf_number|default:"—" }}
+    </p>
+    <p class="text-muted small">
+      This is a computer-generated payslip. Statutory calculations are estimates based on standard Indian rates; consult a CA for final tax liability.
+    </p>
+  </div>
+</div>
+{% endblock %}

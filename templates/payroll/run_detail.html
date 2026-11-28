@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ run.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">{{ run.name }}</h1>
+    <p class="text-muted mb-0 small">{{ run.pay_period_start|date:"d M Y" }} → {{ run.pay_period_end|date:"d M Y" }} · {{ run.branch.name|default:"All branches" }}</p>
+  </div>
+  <a href="{% url 'payroll:index' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> All Runs</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-primary-subtle text-primary mb-2"><i class="bi bi-people"></i></div>
+      <div class="stat-label">Employees</div>
+      <div class="stat-value">{{ run.total_employees }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-success-subtle text-success mb-2"><i class="bi bi-arrow-up"></i></div>
+      <div class="stat-label">Gross</div>
+      <div class="stat-value">₹{{ run.total_gross|intcomma }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-danger-subtle text-danger mb-2"><i class="bi bi-arrow-down"></i></div>
+      <div class="stat-label">Deductions</div>
+      <div class="stat-value">₹{{ run.total_deductions|intcomma }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-warning-subtle text-warning mb-2"><i class="bi bi-cash-stack"></i></div>
+      <div class="stat-label">Net Pay</div>
+      <div class="stat-value">₹{{ run.total_net|intcomma }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><i class="bi bi-list"></i> Payslips</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Payslip</th><th>Employee</th><th>Designation</th><th>Gross</th><th>Deductions</th><th>Net</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for p in run.payslips.all %}
+        <tr>
+          <td><code>{{ p.payslip_no }}</code></td>
+          <td><div class="fw-semibold">{{ p.employee.full_name }}</div><div class="small text-muted">{{ p.employee.employee_code }}</div></td>
+          <td>{{ p.employee.designation.name|default:"—" }}</td>
+          <td>₹{{ p.gross_earnings|intcomma }}</td>
+          <td>₹{{ p.total_deductions|intcomma }}</td>
+          <td><strong>₹{{ p.net_pay|intcomma }}</strong></td>
+          <td><span class="status-pill {{ p.status }}">{{ p.get_status_display }}</span></td>
+          <td><a href="{% url 'payroll:payslip_detail' p.id %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr class="table-light fw-bold">
+          <td colspan="3">Total</td>
+          <td>₹{{ run.total_gross|intcomma }}</td>
+          <td>₹{{ run.total_deductions|intcomma }}</td>
+          <td>₹{{ run.total_net|intcomma }}</td>
+          <td colspan="2"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+{% endblock %}

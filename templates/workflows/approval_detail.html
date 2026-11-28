@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Review Approval Request{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold mb-0">Approval Review</h1>
+  <a href="{% url 'workflows:index' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-clipboard-check"></i> Request</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Entity</dt><dd class="col-sm-8">{{ approval.get_entity_type_display }} #{{ approval.entity_id }}</dd>
+          <dt class="col-sm-4">Summary</dt><dd class="col-sm-8">{{ approval.summary|default:"—" }}</dd>
+          <dt class="col-sm-4">Workflow</dt><dd class="col-sm-8">{{ approval.workflow.name }}</dd>
+          <dt class="col-sm-4">Current Step</dt><dd class="col-sm-8">{{ approval.current_step.name|default:"—" }}</dd>
+          <dt class="col-sm-4">Submitted by</dt><dd class="col-sm-8">{{ approval.requested_by|default:"—" }}</dd>
+          <dt class="col-sm-4">Submitted</dt><dd class="col-sm-8">{{ approval.submitted_at|date:"d M Y H:i" }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-clock-history"></i> Decision History</div>
+      <div class="list-group list-group-flush small">
+        {% for d in approval.decisions.all %}
+        <div class="list-group-item">
+          <span class="badge text-bg-{% if d.decision == 'approved' %}success{% elif d.decision == 'rejected' %}danger{% else %}warning{% endif %}">{{ d.get_decision_display }}</span>
+          by {{ d.decision_by|default:"—" }} on {{ d.decided_at|date:"d M Y H:i" }}
+          {% if d.notes %}<div class="text-muted">{{ d.notes }}</div>{% endif %}
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted">No decisions yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if approval.status == "pending" %}
+    <div class="card">
+      <div class="card-header"><i class="bi bi-gavel"></i> Your Decision</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'workflows:approval_decide' approval.id %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label small">Notes (optional)</label>
+            <textarea name="notes" class="form-control" rows="3" placeholder="Reason for decision"></textarea>
+          </div>
+          <div class="d-flex gap-2 justify-content-end">
+            <button name="decision" value="rejected" class="btn btn-danger"><i class="bi bi-x-circle"></i> Reject</button>
+            <button name="decision" value="approved" class="btn btn-success"><i class="bi bi-check-circle"></i> Approve</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="alert {% if approval.status == 'approved' %}alert-success{% else %}alert-danger{% endif %}">
+      <strong>{{ approval.status|title }}</strong> on {{ approval.final_decision_at|date:"d M Y H:i" }}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

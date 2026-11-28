@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Payroll{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Payroll</h1>
+    <p class="text-muted mb-0 small">YTD paid: <strong>{{ total_paid_ytd }}</strong></p>
+  </div>
+  <a href="{% url 'payroll:run' %}" class="btn btn-primary btn-sm"><i class="bi bi-play-circle"></i> Run Payroll</a>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><i class="bi bi-clock-history"></i> Recent Payroll Runs</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Name</th><th>Period</th><th>Employees</th><th>Gross</th><th>Deductions</th><th>Net</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for r in runs %}
+        <tr>
+          <td><div class="fw-semibold"><a href="{% url 'payroll:run_detail' r.id %}" class="text-decoration-none">{{ r.name }}</a></div>
+          <div class="small text-muted">{{ r.branch.name|default:"All branches" }}</div></td>
+          <td class="small">{{ r.pay_period_start|date:"d M" }} → {{ r.pay_period_end|date:"d M Y" }}</td>
+          <td>{{ r.total_employees }}</td>
+          <td>₹{{ r.total_gross|intcomma }}</td>
+          <td>₹{{ r.total_deductions|intcomma }}</td>
+          <td><strong>₹{{ r.total_net|intcomma }}</strong></td>
+          <td><span class="status-pill {{ r.status }}">{{ r.get_status_display }}</span></td>
+          <td><a href="{% url 'payroll:run_detail' r.id %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No payroll runs yet. <a href="{% url 'payroll:run' %}">Run payroll now →</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><i class="bi bi-file-text"></i> Recent Payslips</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Payslip</th><th>Employee</th><th>Period</th><th>Net Pay</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for p in payslips_recent %}
+        <tr>
+          <td><code>{{ p.payslip_no }}</code></td>
+          <td>{{ p.employee.full_name }}</td>
+          <td class="small">{{ p.pay_period_end|date:"M Y" }}</td>
+          <td><strong>₹{{ p.net_pay|intcomma }}</strong></td>
+          <td><span class="status-pill {{ p.status }}">{{ p.get_status_display }}</span></td>
+          <td><a href="{% url 'payroll:payslip_detail' p.id %}" class="btn btn-sm btn-outline-secondary">View</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No payslips generated.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

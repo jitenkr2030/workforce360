@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Manager Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Team Dashboard</h1>
+    <p class="text-muted mb-0 small">Direct reports · tasks · approvals</p>
+  </div>
+  <a href="{% url 'tasks:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-list-task"></i> Assign Task</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-primary-subtle text-primary mb-2"><i class="bi bi-people"></i></div>
+      <div class="stat-label">Direct Reports</div>
+      <div class="stat-value">{{ direct_reports|default:0 }}</div>
+      <div class="stat-sub">{{ team_present|default:0 }} present today</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-warning-subtle text-warning mb-2"><i class="bi bi-hourglass-split"></i></div>
+      <div class="stat-label">Pending Approvals</div>
+      <div class="stat-value">{{ pending_approvals|default:0 }}</div>
+      <div class="stat-sub">leave applications</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-info-subtle text-info mb-2"><i class="bi bi-list-task"></i></div>
+      <div class="stat-label">Open Tasks</div>
+      <div class="stat-value">{{ pending_team_tasks|default:0 }}</div>
+      <div class="stat-sub">{{ completed_tasks|default:0 }} done</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-success-subtle text-success mb-2"><i class="bi bi-graph-up"></i></div>
+      <div class="stat-label">Completion Rate</div>
+      <div class="stat-value">{% widthratio completed_tasks pending_team_tasks|add:completed_tasks 100 %}%
+      </div>
+      <div class="stat-sub">tasks closed on time</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-list-task"></i> Team Tasks</div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead>
+            <tr><th>Task</th><th>Assignee</th><th>Priority</th><th>Status</th><th>Due</th></tr>
+          </thead>
+          <tbody>
+            {% for t in team_tasks %}
+            <tr>
+              <td><div class="fw-semibold">{{ t.title|truncatechars:40 }}</div></td>
+              <td>{{ t.assigned_to.full_name|default:"—" }}</td>
+              <td><span class="badge text-bg-{% if t.priority == 'urgent' %}danger{% elif t.priority == 'high' %}warning{% else %}secondary{% endif %}">{{ t.get_priority_display }}</span></td>
+              <td><span class="status-pill {{ t.status }}">{{ t.get_status_display }}</span></td>
+              <td class="small text-muted">{{ t.due_date|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No tasks assigned.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-people"></i> Team Members</div>
+      <div class="list-group list-group-flush">
+        {% for m in team_members %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <span class="avatar-sm">{{ m.first_name|slice:":1"|upper }}</span>
+            <div>
+              <div class="fw-semibold small">{{ m.full_name }}</div>
+              <div class="text-muted small">{{ m.designation.name|default:"" }}</div>
+            </div>
+          </div>
+          <span class="status-pill active">{{ m.status }}</span>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-center text-muted small">No direct reports yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header"><i class="bi bi-inbox"></i> Pending Leave Requests</div>
+      <div class="list-group list-group-flush">
+        {% for leave in pending_leave_applications %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-semibold small">{{ leave.employee.full_name }}</div>
+            <div class="text-muted small">{{ leave.from_date }} → {{ leave.to_date }}</div>
+          </div>
+          <a href="{% url 'leaves:approve' leave.id %}" class="btn btn-sm btn-outline-primary">Review</a>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-center text-muted small">No pending requests.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

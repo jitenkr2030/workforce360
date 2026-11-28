@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}Post Job{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold mb-0">Post a Job</h1>
+  <a href="{% url 'recruitment:index' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+<div class="card">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.title|as_crispy_field }}
+      <div class="row g-3">
+        <div class="col-md-4">{{ form.department|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.designation|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.branch|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.openings|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.experience_years_min|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.experience_years_max|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.salary_min|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.salary_max|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.closing_date|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.status|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.is_public|as_crispy_field }}</div>
+        <div class="col-md-12">{{ form.description|as_crispy_field }}</div>
+        <div class="col-md-12">{{ form.requirements|as_crispy_field }}</div>
+      </div>
+      <button class="btn btn-primary mt-3"><i class="bi bi-check-circle"></i> Post Job</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

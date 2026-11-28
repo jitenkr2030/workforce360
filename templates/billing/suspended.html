@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Subscription Suspended{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-body text-center py-5">
+        <i class="bi bi-exclamation-triangle display-3 text-warning"></i>
+        <h1 class="h3 mt-3">Subscription Suspended</h1>
+        <p class="text-muted">Your organization's subscription is currently suspended. Some features are unavailable until renewal.</p>
+        <a href="{% url 'billing:plans' %}" class="btn btn-primary"><i class="bi bi-credit-card"></i> Renew Now</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

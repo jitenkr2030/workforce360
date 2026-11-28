@@ -1,0 +1,28 @@
+# WorkForce 360 — Python dependencies
+
+# Core framework
+Django==5.2
+djangorestframework==3.18.3
+
+# Forms & UI
+django-crispy-forms==2.7
+crispy-bootstrap5==2026.9
+django-htmx==1.29.0
+
+# Image handling (required by ImageField on User.avatar, Employee.avatar, Organization.logo)
+Pillow==11.0.0
+
+# Background jobs
+django-celery-beat==2.9.0
+celery==5.7.0
+redis==7.4.0
+
+# Configuration
+python-decouple==3.8
+
+# Production
+gunicorn==23.0.0
+psycopg2-binary==2.9.10
+django-storages[s3]==1.14.6
+whitenoise==6.8.2
+sentry-sdk==2.18.0

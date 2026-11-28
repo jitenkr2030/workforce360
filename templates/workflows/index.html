@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Workflows{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Workflows & Approval Engine</h1>
+    <p class="text-muted mb-0 small">Configure approval chains · review pending requests</p>
+  </div>
+  <a href="{% url 'workflows:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> New Workflow</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-diagram-3"></i> Configured Workflows</div>
+      <div class="list-group list-group-flush">
+        {% for w in workflows %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <a href="{% url 'workflows:detail' w.id %}" class="text-decoration-none fw-semibold">{{ w.name }}</a>
+            <div class="text-muted small">
+              {{ w.get_entity_type_display }} · {{ w.steps.count }} step{{ w.steps.count|pluralize }}
+              {% if w.is_default %} · <span class="badge text-bg-info">default</span>{% endif %}
+              {% if not w.is_active %} · <span class="badge text-bg-secondary">inactive</span>{% endif %}
+            </div>
+          </div>
+          <span class="badge text-bg-{% if w.is_active %}success{% else %}secondary{% endif %}">
+            {{ w.is_active|yesno:"Active,Inactive" }}
+          </span>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted small">No workflows configured. <a href="{% url 'workflows:create' %}">Create one →</a></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-hourglass-split"></i> Pending Approvals ({{ pending_approvals|length }})</div>
+      <div class="list-group list-group-flush">
+        {% for a in pending_approvals %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-semibold small">{{ a.entity_type|title }} #{{ a.entity_id }}</div>
+            <div class="text-muted small">{{ a.summary|default:"" }}</div>
+            <div class="text-muted small">{{ a.submitted_at|timesince }} ago · step "{{ a.current_step.name|default:"?" }}"</div>
+          </div>
+          <a href="{% url 'workflows:approval_detail' a.id %}" class="btn btn-sm btn-outline-primary">Review</a>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted small">No pending approvals.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold mb-0">{{ page_title }}</h1>
+  <div class="btn-group">
+    <a href="{% url 'documents:edit' obj.id %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i> Edit</a>
+    <a href="{% url 'documents:index' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+  </div>
+</div>
+<div class="card">
+  <div class="card-body">
+    <table class="table table-borderless mb-0">
+              <tr><th class="col-3">{{ "Name" }}</th><td>{{ obj.name|default:"—" }}</td></tr>
+              <tr><th class="col-3">{{ "Code" }}</th><td>{{ obj.code|default:"—" }}</td></tr>
+              <tr><th class="col-3">{{ "Description" }}</th><td>{{ obj.description|default:"—" }}</td></tr>
+              <tr><th class="col-3">{{ "Active" }}</th><td>{{ obj.is_active|default:"—" }}</td></tr>
+            </table>
+          </div>
+        </div>
+        {% endblock %}
+        

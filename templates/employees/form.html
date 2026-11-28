@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}{% if form.instance.pk %}Edit Employee{% else %}Add Employee{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold mb-0">{% if form.instance.pk %}Edit {{ form.instance.full_name }}{% else %}Add Employee{% endif %}</h1>
+  <a href="{% url 'employees:index' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6">{{ form.first_name|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.last_name|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.date_of_birth|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.gender|as_crispy_field }}</div>
+        <div class="col-md-4">
+          <label class="form-label">Employee Code</label>
+          <input type="text" name="employee_code" value="{{ form.instance.employee_code|default:'' }}" class="form-control" placeholder="Auto-generated if blank">
+        </div>
+
+        <div class="col-12"><hr class="my-2"><span class="section-divider">Contact</span></div>
+        <div class="col-md-4">{{ form.personal_email|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.work_email|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.phone|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.emergency_contact_name|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.emergency_contact_phone|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.present_address|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.permanent_address|as_crispy_field }}</div>
+
+        <div class="col-12"><hr class="my-2"><span class="section-divider">Organization</span></div>
+        <div class="col-md-4">{{ form.company|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.branch|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.department|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.designation|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.reporting_manager|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.cost_centre|as_crispy_field }}</div>
+
+        <div class="col-12"><hr class="my-2"><span class="section-divider">Employment</span></div>
+        <div class="col-md-4">{{ form.employee_type|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.joining_date|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.probation_end_date|as_crispy_field }}</div>
+
+        <div class="col-12"><hr class="my-2"><span class="section-divider">Statutory & Banking</span></div>
+        <div class="col-md-3">{{ form.pan|as_crispy_field }}</div>
+        <div class="col-md-3">{{ form.aadhaar|as_crispy_field }}</div>
+        <div class="col-md-3">{{ form.uan|as_crispy_field }}</div>
+        <div class="col-md-3">{{ form.pf_number|as_crispy_field }}</div>
+        <div class="col-md-3">{{ form.esi_number|as_crispy_field }}</div>
+        <div class="col-md-3">{{ form.bank_account_name|as_crispy_field }}</div>
+        <div class="col-md-3">{{ form.bank_account_number|as_crispy_field }}</div>
+        <div class="col-md-3">{{ form.bank_ifsc|as_crispy_field }}</div>
+        <div class="col-md-12">{{ form.bank_name|as_crispy_field }}</div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <a href="{% url 'employees:index' %}" class="btn btn-outline-secondary">Cancel</a>
+        <button class="btn btn-primary"><i class="bi bi-check-circle"></i> {% if form.instance.pk %}Save Changes{% else %}Add Employee{% endif %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

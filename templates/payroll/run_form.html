@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}Run Payroll{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 fw-bold mb-0">Run Payroll</h1>
+  <a href="{% url 'payroll:index' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-play-circle"></i> New Payroll Run</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          {{ form.name|as_crispy_field }}
+          <div class="row g-3">
+            <div class="col-md-4">{{ form.pay_period_start|as_crispy_field }}</div>
+            <div class="col-md-4">{{ form.pay_period_end|as_crispy_field }}</div>
+            <div class="col-md-4">{{ form.pay_date|as_crispy_field }}</div>
+            <div class="col-md-12">{{ form.branch|as_crispy_field }}</div>
+          </div>
+          <div class="alert alert-info small mt-3">
+            <i class="bi bi-info-circle"></i> Statutory deductions (PF, ESI, Professional Tax, TDS) are calculated using standard Indian rates. Indian payroll rules are configurable per organization.
+          </div>
+          <button class="btn btn-primary"><i class="bi bi-play-circle"></i> Process Payroll</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-clock-history"></i> Recent Runs</div>
+      <div class="list-group list-group-flush">
+        {% for r in recent_runs %}
+        <div class="list-group-item d-flex justify-content-between align-items-center small">
+          <div>
+            <div class="fw-semibold">{{ r.name }}</div>
+            <div class="text-muted">{{ r.pay_period_start|date:"M Y" }} · {{ r.total_employees }} employees</div>
+          </div>
+          <span class="status-pill {{ r.status }}">{{ r.get_status_display }}</span>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted small">No previous runs.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

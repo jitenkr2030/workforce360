@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Employee Lifecycle{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Employee Lifecycle</h1>
+    <p class="text-muted mb-0 small">Probation · transfers · resignations · exit clearance</p>
+  </div>
+  <div class="btn-group">
+    <a href="{% url 'employees:probation_add' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-clipboard-check"></i> Probation Review</a>
+    <a href="{% url 'employees:transfer_add' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left-right"></i> Transfer</a>
+    <a href="{% url 'employees:resignation_add' %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-door-open"></i> Resignation</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-clipboard-check"></i> Probation Ending Soon ({{ ending_probation|length }})</div>
+      <div class="list-group list-group-flush small">
+        {% for e in ending_probation %}
+        <div class="list-group-item">
+          <div class="fw-semibold">{{ e.full_name }}</div>
+          <div class="text-muted">Code {{ e.employee_code }} · Ends {{ e.probation_end_date|default:"—" }}</div>
+          <a href="{% url 'employees:probation_add' %}" class="btn btn-sm btn-outline-primary mt-1">Schedule Review</a>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted">No probation ending in next 30 days.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-arrow-left-right"></i> Pending Transfers ({{ pending_transfers|length }})</div>
+      <div class="list-group list-group-flush small">
+        {% for t in pending_transfers %}
+        <div class="list-group-item">
+          <div class="fw-semibold">{{ t.employee.full_name }}</div>
+          <div class="text-muted">{{ t.from_branch.name }} → {{ t.to_branch.name }}</div>
+          <div class="text-muted small">Effective {{ t.effective_date|date:"d M Y" }}</div>
+          <form method="post" action="{% url 'employees:transfer_decide' t.id %}" class="mt-1">
+            {% csrf_token %}
+            <button name="action" value="approve" class="btn btn-sm btn-success">Approve</button>
+            <button name="action" value="reject" class="btn btn-sm btn-danger">Reject</button>
+          </form>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted">No pending transfers.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-door-open"></i> Resignations ({{ pending_resignations|length }} pending · {{ open_exits|length }} in exit)</div>
+      <div class="list-group list-group-flush small">
+        {% for r in pending_resignations %}
+        <div class="list-group-item">
+          <div class="fw-semibold">{{ r.employee.full_name }}</div>
+          <div class="text-muted">Notice: {{ r.notice_date|date:"d M Y" }} · Last day: {{ r.last_working_day|date:"d M Y" }}</div>
+          <div class="text-muted small">{{ r.reason|truncatewords:15 }}</div>
+          <form method="post" action="{% url 'employees:resignation_decide' r.id %}" class="mt-1">
+            {% csrf_token %}
+            <button name="action" value="accept" class="btn btn-sm btn-success">Accept & Initiate Exit</button>
+            <button name="action" value="reject" class="btn btn-sm btn-danger">Reject</button>
+          </form>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted">No pending resignations.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Performance{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Performance Management</h1>
+    <p class="text-muted mb-0 small">KPIs · review cycles · appraisals</p>
+  </div>
+  <div class="btn-group">
+    <a href="{% url 'performance:kpi_create' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-bullseye"></i> New KPI</a>
+    <a href="{% url 'performance:review_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-clipboard-check"></i> New Review</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-clipboard-check"></i> Recent Reviews</div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead><tr><th>Employee</th><th>Cycle</th><th>Reviewer</th><th>Status</th><th>Rating</th><th></th></tr></thead>
+          <tbody>
+            {% for r in reviews %}
+            <tr>
+              <td><div class="fw-semibold">{{ r.employee.full_name }}</div><div class="small text-muted">{{ r.employee.employee_code }}</div></td>
+              <td class="small">{{ r.cycle.name|default:"—" }}</td>
+              <td class="small">{{ r.reviewer.full_name|default:"—" }}</td>
+              <td><span class="status-pill {{ r.status }}">{{ r.get_status_display }}</span></td>
+              <td>{{ r.rating|default:"—" }}</td>
+              <td><a href="{% url 'performance:review_detail' r.id %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No reviews yet. <a href="{% url 'performance:review_create' %}">Create one →</a></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-bullseye"></i> KPIs</div>
+      <div class="list-group list-group-flush">
+        {% for k in kpis %}
+        <div class="list-group-item small">
+          <div class="fw-semibold">{{ k.name }}</div>
+          <div class="text-muted">Target: {{ k.target|default:"—" }} · Weight {{ k.weight_percent }}%</div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted small">No KPIs. <a href="{% url 'performance:kpi_create' %}">Add one →</a></div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="bi bi-calendar"></i> Review Cycles</div>
+      <div class="list-group list-group-flush">
+        {% for c in cycles %}
+        <div class="list-group-item small">
+          <div class="fw-semibold">{{ c.name }}</div>
+          <div class="text-muted">{{ c.cycle_type|title }} · {{ c.start_date|date:"M Y" }} → {{ c.end_date|date:"M Y" }}</div>
+        </div>
+        {% empty %}
+        <div class="list-group-item text-muted small">No cycles configured.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
